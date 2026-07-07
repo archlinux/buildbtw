@@ -27,6 +27,24 @@ async fn test_unauthorized_routes(
     response.assert_text_contains("Unauthorized");
 }
 
+/// Check that an unauthenticated browser request is redirected to the login endpoint.
+#[rstest]
+#[tokio::test]
+async fn test_unauthenticated_browser_is_redirected_to_login(#[future(awt)] ctx: TestCtx) {
+    let path_with_query = format!("{}?query=foo", &web::account::SessionList {});
+    let response = ctx
+        .server
+        .get(&path_with_query)
+        .add_header("Accept", "text/html")
+        .await;
+
+    response.assert_status_see_other();
+    response.assert_header(
+        "location",
+        "/oidc/start_login?next=%2Faccount%2Fsession%3Fquery%3Dfoo",
+    );
+}
+
 /// Web endpoints accept a session cookie for authentication.
 #[rstest]
 #[tokio::test]
