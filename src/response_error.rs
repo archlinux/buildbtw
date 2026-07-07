@@ -48,6 +48,8 @@ pub enum ResponseError {
     UnsupportedContentType(String),
 
     /// Unauthorized access.
+    ///
+    /// For browser requests, the web router redirects to the login page instead.
     #[error("Unauthorized")]
     NotAuthenticated,
 

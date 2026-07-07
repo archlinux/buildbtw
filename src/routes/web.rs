@@ -1,7 +1,10 @@
 //! Browser UI: used by humans through the browser
 
 use axum::Router;
-use axum::http::{HeaderValue, header};
+use axum::extract::Request;
+use axum::http::{HeaderValue, Method, StatusCode, header, uri::PathAndQuery};
+use axum::middleware::{self, Next};
+use axum::response::{IntoResponse, Redirect, Response};
 use axum_extra::routing::RouterExt;
 use camino::Utf8Path;
 use tower_http::services::ServeDir;
@@ -38,4 +41,35 @@ pub fn router(root: &Utf8Path) -> Router<ServerState> {
         .typed_get(admin::bot_list)
         .typed_post(admin::bot_create)
         .typed_post(admin::bot_token_regenerate)
+        .layer(middleware::from_fn(redirect_unauthenticated_to_login))
+}
+
+/// Redirect unauthenticated GET requests from a browser to web endpoints
+/// to the login page, with a query parameter that tells the login page
+/// where to go after the login.
+async fn redirect_unauthenticated_to_login(request: Request, next: Next) -> Response {
+    let is_browser_request = request
+        .headers()
+        .get(header::ACCEPT)
+        .and_then(|accept| accept.to_str().ok())
+        .is_some_and(|accept| accept.contains("text/html"));
+    // Methods other than GET and HEAD can't be repeated after login,
+    // so we don't redirect them to explicitly make the user aware
+    // of the fact that their form submission was not successful.
+    let is_repeatable_method = matches!(*request.method(), Method::GET | Method::HEAD);
+    let requested_path = request.uri().path_and_query().cloned();
+
+    let response = next.run(request).await;
+
+    if !is_browser_request || !is_repeatable_method || response.status() != StatusCode::UNAUTHORIZED
+    {
+        return response;
+    }
+
+    let requested_path = requested_path.as_ref().map_or("/", PathAndQuery::as_str);
+    let encoded_path: String =
+        url::form_urlencoded::byte_serialize(requested_path.as_bytes()).collect();
+    let login_url = format!("{}?next={}", crate::web::oidc::StartLogin {}, encoded_path);
+
+    Redirect::to(&login_url).into_response()
 }
