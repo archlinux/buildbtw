@@ -128,7 +128,8 @@ async fn build_project_dir(
     .args(["--volume", &format!("{output_dir}:/mnt/output")])
     .arg("--")
     .arg(format!("/mnt/bin/{build_script_filename}"))
-    .arg(build_script_args.architecture.to_string());
+    .arg(build_script_args.architecture.to_string())
+    .arg(build_script_args.taint_build_artifacts.to_string());
 
     // If set, pass buildspace name and pacman repo URL for downloading
     // buildspace-specific dependency artifacts
