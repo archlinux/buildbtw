@@ -22,6 +22,9 @@ pub struct RunBuildScript {
     /// Architecture to build for
     pub architecture: BuildArchitecture,
 
+    /// Taint non-production build artifacts
+    pub taint_build_artifacts: bool,
+
     /// Pacman repository that should be injected
     ///
     /// The host should be reachable at 10.0.2.2 since we're using user mode networking.
