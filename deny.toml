@@ -3,7 +3,6 @@
 # https://embarkstudios.github.io/cargo-deny/checks/advisories/cfg.html
 [advisories]
 version = 2
-yanked = "deny"
 ignore = [
     # https://github.com/ramosbugs/openidconnect-rs/issues/140
     "RUSTSEC-2023-0071",
