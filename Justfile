@@ -122,7 +122,7 @@ format:
 [doc("Check for security advisories and license compliance in deps")]
 [group("check")]
 check-dependencies: (ensure-command "cargo-deny")
-    cargo deny check
+    cargo deny check -D warnings
 
 [doc("Run fast tests, excluding browser-based e2e tests")]
 [group("test")]
