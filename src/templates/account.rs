@@ -6,7 +6,10 @@ use crate::{csp, entities, entities::sessions, from_request::AuthUser, permissio
 pub fn render_account_overview(auth: &AuthUser, nonce: &csp::Nonce) -> Result<String> {
     let mut ctx = tera::Context::default();
     ctx.insert("user", &auth.user);
-    ctx.insert("can_manage_bots", &permissions::can_manage_bots(auth)?);
+    ctx.insert(
+        "can_manage_bots",
+        &permissions::admin::can_manage_bots(auth)?,
+    );
     templates::render("routes/account/overview.html", ctx, nonce)
 }
 
