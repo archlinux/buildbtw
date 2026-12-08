@@ -21,7 +21,7 @@ pub async fn bot_list(
     db::Tx(tx): db::Tx,
     nonce: csp::Nonce,
 ) -> ResponseResult<(PrivateCookieJar, Html<String>)> {
-    permissions::check(permissions::admin::can_manage_bots(&session))?;
+    permissions::admin::check_manage_bots(&session)?;
 
     let bots = queries::users::bots().all(&tx).await?;
 
@@ -44,7 +44,7 @@ pub async fn bot_create(
     nonce: csp::Nonce,
     Form(body): Form<input::users::CreateBot>,
 ) -> ResponseResult<(PrivateCookieJar, Html<String>)> {
-    permissions::check(permissions::admin::can_manage_bots(&session))?;
+    permissions::admin::check_manage_bots(&session)?;
 
     let validated: input::users::CreateWithRoles =
         input::users::ValidatedCreateWithRoles::try_from(input::users::CreateWithRoles::from(
@@ -88,7 +88,7 @@ pub async fn bot_token_regenerate(
     db::TxImmediate(tx): db::TxImmediate,
     nonce: csp::Nonce,
 ) -> ResponseResult<(PrivateCookieJar, Html<String>)> {
-    permissions::check(permissions::admin::can_manage_bots(&session))?;
+    permissions::admin::check_manage_bots(&session)?;
 
     let bot_id: Uuid = params
         .user_id

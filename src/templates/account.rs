@@ -8,7 +8,7 @@ pub fn render_account_overview(auth: &AuthUser, nonce: &csp::Nonce) -> Result<St
     ctx.insert("user", &auth.user);
     ctx.insert(
         "can_manage_bots",
-        &permissions::admin::can_manage_bots(auth)?,
+        &permissions::admin::check_manage_bots(auth).is_ok(),
     );
     templates::render("routes/account/overview.html", ctx, nonce)
 }

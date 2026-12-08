@@ -89,9 +89,7 @@ pub async fn session_revoke(
         .parse()
         .wrap_err("Could not parse UUID from cookie")?;
 
-    permissions::check(
-        permissions::account::can_revoke_session(&tx, &session, session_to_revoke).await,
-    )?;
+    permissions::account::check_revoke_session(&tx, &session, session_to_revoke).await?;
 
     // Get the user_id before deleting the session
     let session_model = queries::sessions::by_id(session_to_revoke)
