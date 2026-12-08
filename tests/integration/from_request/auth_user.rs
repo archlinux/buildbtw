@@ -27,6 +27,47 @@ async fn test_unauthorized_routes(
     response.assert_text_contains("Unauthorized");
 }
 
+/// Check that an unauthenticated browser request is redirected to the login endpoint.
+#[rstest]
+#[tokio::test]
+async fn test_unauthenticated_browser_is_redirected_to_login(#[future(awt)] ctx: TestCtx) {
+    let path_with_query = format!("{}?query=foo", web::account::SessionList {});
+    let response = ctx
+        .server
+        .get(&path_with_query)
+        .add_header("Accept", "text/html")
+        .await;
+
+    response.assert_status_see_other();
+    response.assert_header(
+        "location",
+        "/oidc/start_login?next=%2Faccount%2Fsession%3Fquery%3Dfoo",
+    );
+}
+
+/// Check that only GET requests to web endpoints are redirected to the login page.
+///
+#[rstest]
+// Requests to API endpoints are not redirected since API clients don't log in using the login route.
+#[case(Method::GET, api::users::AuthenticatedUser {})]
+// Verbs other than GET cannot be meaningfully repeated after login so they are not redirected.
+#[case(Method::POST, web::account::Logout {})]
+#[tokio::test]
+async fn test_only_web_get_requests_redirected_to_login(
+    #[case] method: Method,
+    #[case] path: impl TypedPath,
+    #[future(awt)] ctx: TestCtx,
+) {
+    let response = ctx
+        .server
+        .typed_method(method, &path)
+        .add_header("Accept", "text/html")
+        .await;
+
+    response.assert_status_unauthorized();
+    response.assert_text_contains("Unauthorized");
+}
+
 /// Web endpoints accept a session cookie for authentication.
 #[rstest]
 #[tokio::test]

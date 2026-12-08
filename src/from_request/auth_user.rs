@@ -65,7 +65,9 @@ impl OptionalFromRequestParts<ServerState> for AuthUser {
 /// Extractor for enforcing authentication on protected endpoints.
 ///
 /// It first checks a session cookie and then the authorization header.
-/// If neither can be found, returns [`ResponseError::NotAuthenticated`].
+/// If neither can be found, returns [`ResponseError::NotAuthenticated`]. For
+/// browser requests, middleware in [crate::routes::web] turns this into a
+/// redirect to the login page.
 ///
 /// This implementation ensures that a valid authenticated user exists
 /// before the request handler is executed. If the user is not authenticated,
