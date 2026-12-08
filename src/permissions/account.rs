@@ -1,23 +1,11 @@
-use uuid::Uuid;
-
 use crate::{entities, from_request::AuthUser, response_error::ResponseResult};
 
-use sea_orm::{DatabaseTransaction, EntityTrait};
-
 /// Check that this user can revoke the given session.
-pub async fn check_revoke_session(
-    db: &DatabaseTransaction,
+pub fn check_revoke_session(
     user: &AuthUser,
-    session_id: Uuid,
+    session: &entities::sessions::Model,
 ) -> ResponseResult<()> {
-    let Some(session_user_id) = entities::sessions::Entity::find_by_id(session_id)
-        .one(db)
-        .await?
-    else {
-        return super::check(false);
-    };
-
-    let is_session_owner = session_user_id.user_id == user.user.id;
+    let is_session_owner = session.user_id == user.user.id;
 
     super::check(is_session_owner || user.is_admin())
 }

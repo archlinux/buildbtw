@@ -1,7 +1,7 @@
 use crate::{permissions, web};
 use axum::response::{Html, Redirect};
 use axum_extra::extract::PrivateCookieJar;
-use color_eyre::eyre::{Context, OptionExt};
+use color_eyre::eyre::Context;
 use tracing::{debug, warn};
 use uuid::Uuid;
 
@@ -79,26 +79,26 @@ pub async fn session_list(
 /// See [web::account::SessionRevoke].
 pub async fn session_revoke(
     params: web::account::SessionRevoke,
-    session: from_request::AuthUser,
+    auth_user: from_request::AuthUser,
     cookie_jar: PrivateCookieJar,
     db::Tx(tx): db::Tx,
 ) -> ResponseResult<(PrivateCookieJar, Redirect)> {
     debug!("Session to revoke: {:?}", params.session_id);
-    let session_to_revoke: Uuid = params
+    let session_id: Uuid = params
         .session_id
         .parse()
         .wrap_err("Could not parse UUID from cookie")?;
 
-    permissions::account::check_revoke_session(&tx, &session, session_to_revoke).await?;
-
     // Get the user_id before deleting the session
-    let session_model = queries::sessions::by_id(session_to_revoke)
-        .one(&tx)
-        .await?
-        .ok_or_eyre("Session not found")?;
+    let session_model = queries::sessions::by_id(session_id)
+        .require_one(&tx)
+        .await?;
+
+    permissions::account::check_revoke_session(&auth_user, &session_model)?;
+
     let user_id = session_model.user_id.0;
 
-    let _ = queries::sessions::delete(TxtUuid::from(session_to_revoke))
+    let _ = queries::sessions::delete(TxtUuid::from(session_id))
         .exec(&tx)
         .await?;
 
@@ -110,7 +110,7 @@ pub async fn session_revoke(
     tx.commit().await?;
 
     // TODO: remove this once https://gitlab.archlinux.org/archlinux/buildbtw/-/issues/196 is implemented
-    let redirect = if session.session.id.0.to_string().eq(&params.session_id) {
+    let redirect = if auth_user.session.id.0.to_string().eq(&params.session_id) {
         &web::index::Index {}.to_string()
     } else {
         &web::account::SessionList {}.to_string()

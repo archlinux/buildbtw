@@ -384,7 +384,7 @@ async fn test_session_cannot_revoke_nonexistent(#[future(awt)] ctx: TestCtx) -> 
         })
         .add_cookies(cookies.clone())
         .await;
-    response.assert_status_forbidden();
+    response.assert_status_not_found();
 
     // Verify session still exists
     assert!(
