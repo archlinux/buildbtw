@@ -1,41 +1,15 @@
 //! Functions for determining which users are allowed to do what.
+//!
+//! Usually categorized by the endpoint each function is used in, but not always.
+
+pub mod account;
+pub mod admin;
+pub mod users;
 
 use color_eyre::eyre::Result;
-use sea_orm::{DatabaseTransaction, EntityTrait};
 use tracing::error;
-use uuid::Uuid;
 
-use crate::{
-    entities::{self, sessions},
-    from_request::AuthUser,
-    response_error::{ResponseError, ResponseResult},
-};
-
-/// Check that this user can revoke the given session.
-pub async fn can_revoke_session(
-    db: &DatabaseTransaction,
-    user: &AuthUser,
-    session_id: Uuid,
-) -> Result<bool> {
-    let Some(session_user_id) = sessions::Entity::find_by_id(session_id).one(db).await? else {
-        return Ok(false);
-    };
-
-    let is_session_owner = session_user_id.user_id == user.user.id;
-    let is_admin = user.roles.contains(&entities::user_roles::Role::Admin);
-
-    Ok(is_session_owner || is_admin)
-}
-
-/// Check that this user can create new users.
-pub fn can_create_user(user: &AuthUser) -> Result<bool> {
-    Ok(user.roles.contains(&entities::user_roles::Role::Admin))
-}
-
-/// Check that this user can create bots and their tokens.
-pub fn can_manage_bots(user: &AuthUser) -> Result<bool> {
-    Ok(user.roles.contains(&entities::user_roles::Role::Admin))
-}
+use crate::response_error::{ResponseError, ResponseResult};
 
 /// Check that the given permission is `true`. if not, return an error.
 pub fn check(permission: Result<bool>) -> ResponseResult<()> {
