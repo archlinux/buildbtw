@@ -18,7 +18,6 @@ pub async fn check_revoke_session(
     };
 
     let is_session_owner = session_user_id.user_id == user.user.id;
-    let is_admin = user.roles.contains(&entities::user_roles::Role::Admin);
 
-    super::check(is_session_owner || is_admin)
+    super::check(is_session_owner || user.is_admin())
 }
