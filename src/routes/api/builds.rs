@@ -23,6 +23,7 @@ use tracing::warn;
 
 use crate::input;
 use crate::pacman_repository::pacman_repo_add;
+use crate::permissions;
 use crate::server_state::ServerState;
 use crate::{api, entities, response_error::ResponseError};
 use crate::{builds, from_request, package, storage};
@@ -95,10 +96,12 @@ pub async fn get(
 
 pub async fn set_status(
     path: api::builds::SetStatus,
-    _auth: from_request::AuthUser,
+    auth_user: from_request::AuthUser,
     db::TxImmediate(tx): db::TxImmediate,
     Json(body): Json<input::builds::SetStatus>,
 ) -> ResponseResult<()> {
+    permissions::builds::check_set_status(&auth_user)?;
+
     let build_id = path.id;
     let build = queries::builds::load_by_id(build_id.into())
         .with((entities::iterations::Entity, entities::buildspaces::Entity))
@@ -140,15 +143,16 @@ pub async fn upload_package(
         api::builds::UploadPackageQuery,
     >,
     State(server_state): State<ServerState>,
-    _: from_request::AuthUser,
+    auth_user: from_request::AuthUser,
     db::Tx(tx): db::Tx,
     request: Request,
 ) -> ResponseResult<()> {
+    permissions::builds::check_upload_package(&auth_user)?;
+
     let build =
         queries::builds::with_iteration_and_buildspace(queries::builds::by_id(build_id.into()))
-            .one(&tx)
-            .await?
-            .ok_or_else(|| ResponseError::NotFound(format!("Build with id {build_id}")))?;
+            .require_one(&tx)
+            .await?;
 
     // Required database metadata has been read, commit transaction to release locks before streaming data.
     tx.commit().await?;
@@ -321,10 +325,12 @@ pub async fn upload_log(
     api::builds::UploadLog { id: build_id }: api::builds::UploadLog,
     Query(api::builds::UploadLogQuery {}): Query<api::builds::UploadLogQuery>,
     State(server_state): State<ServerState>,
-    _: from_request::AuthUser,
+    auth_user: from_request::AuthUser,
     db::Tx(tx): db::Tx,
     request: Request,
 ) -> ResponseResult<()> {
+    permissions::builds::check_upload_log(&auth_user)?;
+
     let build =
         queries::builds::with_iteration_and_buildspace(queries::builds::by_id(build_id.into()))
             .one(&tx)

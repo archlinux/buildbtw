@@ -7,6 +7,7 @@
 
 pub mod account;
 pub mod admin;
+pub mod builds;
 pub mod users;
 
 use crate::response_error::{ResponseError, ResponseResult};

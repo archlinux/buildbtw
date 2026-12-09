@@ -42,6 +42,17 @@ impl AuthUser {
     pub fn is_admin(&self) -> bool {
         self.roles.contains(&entities::user_roles::Role::Admin)
     }
+
+    #[must_use]
+    pub fn is_package_maintainer(&self) -> bool {
+        self.roles
+            .contains(&entities::user_roles::Role::PackageMaintainer)
+    }
+
+    #[must_use]
+    pub fn is_bot(&self) -> bool {
+        self.roles.contains(&entities::user_roles::Role::Bot)
+    }
 }
 
 /// Implements optional extraction of [`AuthUser`].

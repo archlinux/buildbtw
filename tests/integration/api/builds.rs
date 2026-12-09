@@ -615,6 +615,33 @@ async fn test_upload_build_artifact_unauthorized(#[future(awt)] ctx: TestCtx) ->
     Ok(())
 }
 
+/// Check that users without any roles cannot upload a build artifact.
+#[rstest]
+#[tokio::test]
+async fn test_upload_build_artifact_forbidden_for_normal_users(
+    #[future(awt)] ctx: TestCtx,
+) -> Result<()> {
+    let session = factories::session_with_roles(&ctx.state.db, "normal-user", Vec::new()).await?;
+    let pkgname: package::Name = "one".parse()?;
+
+    // Get the artifact upload response
+    let response = ctx
+        .server
+        .typed_post(&api::builds::UploadPackage {})
+        .add_query_params(api::builds::UploadPackageQuery {
+            build_id: Uuid::new_v4(),
+            pkgname,
+        })
+        .authorization_bearer(session.secret_token.expose_secret())
+        .bytes("".into())
+        .await;
+
+    // Check uploaded artifact
+    response.assert_status_forbidden();
+
+    Ok(())
+}
+
 #[rstest]
 #[tokio::test]
 async fn test_upload_build_artifact_split_package(#[future(awt)] ctx: TestCtx) -> Result<()> {
@@ -1424,7 +1451,7 @@ async fn test_serve_build_artifact_unknown_iteration(#[future(awt)] ctx: TestCtx
 #[case(package::BuildStatus::Scheduled, package::BuildStatus::Building)]
 #[case(package::BuildStatus::Building, package::BuildStatus::Failed)]
 #[tokio::test]
-async fn test_update_build_status(
+async fn test_build_set_status(
     #[case] status_from: package::BuildStatus,
     #[case] status_to: package::BuildStatus,
     #[future(awt)] ctx: TestCtx,
@@ -1467,7 +1494,7 @@ async fn test_update_build_status(
 
 #[rstest]
 #[tokio::test]
-async fn test_update_build_status_unknown_build(#[future(awt)] ctx: TestCtx) -> Result<()> {
+async fn test_build_set_status_unknown_build(#[future(awt)] ctx: TestCtx) -> Result<()> {
     // Get the artifact upload response
     let response = ctx
         .server
@@ -1484,10 +1511,34 @@ async fn test_update_build_status_unknown_build(#[future(awt)] ctx: TestCtx) -> 
     Ok(())
 }
 
+/// Check that users without any role cannot set a build's status.
+#[rstest]
+#[tokio::test]
+async fn test_build_set_status_forbidden_for_normal_users(
+    #[future(awt)] ctx: TestCtx,
+) -> Result<()> {
+    let session = factories::session_with_roles(&ctx.state.db, "non-maintainer", vec![]).await?;
+
+    // Get the artifact upload response
+    let response = ctx
+        .server
+        .typed_put(&api::builds::SetStatus { id: Uuid::new_v4() })
+        .authorization_bearer(session.secret_token.expose_secret())
+        .json(&input::builds::SetStatus {
+            status: package::BuildStatus::Pending,
+        })
+        .await;
+
+    // Check build not found
+    response.assert_status_forbidden();
+
+    Ok(())
+}
+
 #[rstest]
 #[case(package::BuildStatus::Built, package::BuildStatus::Blocked)]
 #[tokio::test]
-async fn test_update_build_status_invalid_transition(
+async fn test_build_set_status_invalid_transition(
     #[case] status_from: package::BuildStatus,
     #[case] status_to: package::BuildStatus,
     #[future(awt)] ctx: TestCtx,
@@ -1604,6 +1655,29 @@ async fn test_upload_build_log_unauthorized(#[future(awt)] ctx: TestCtx) -> Resu
 
     // Check uploaded status
     response.assert_status_unauthorized();
+
+    Ok(())
+}
+
+/// Check that users without any roles cannot upload a build log.
+#[rstest]
+#[tokio::test]
+async fn test_upload_build_log_forbidden_for_normal_users(
+    #[future(awt)] ctx: TestCtx,
+) -> Result<()> {
+    let session = factories::session_with_roles(&ctx.state.db, "normal-user", Vec::new()).await?;
+
+    // Get the log upload response
+    let response = ctx
+        .server
+        .typed_post(&api::builds::UploadLog { id: Uuid::new_v4() })
+        .add_query_params(api::builds::UploadLogQuery {})
+        .authorization_bearer(session.secret_token.expose_secret())
+        .bytes("".into())
+        .await;
+
+    // Check uploaded status
+    response.assert_status_forbidden();
 
     Ok(())
 }

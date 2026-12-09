@@ -44,7 +44,7 @@ For example: creating, modifying, and deleting buildspaces, but also any other a
 
 User-specific actions are allowed for that user only, e.g. logging in, out, managing the user's own record (including creating it via OIDC signup) and managing associated sessions.
 
-Tasks taken on by the executor are allowed for bot users only, e.g. uploading builds and build logs, or updating a build's status.
+Bot users are only allowed to take actions performed by the gitlab executor, e.g. uploading builds and build logs, or updating a build's status.
 
 Installation-wide settings are available to admins only, e.g. managing bot users.
 
