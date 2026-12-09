@@ -93,10 +93,10 @@ impl TestCtx {
         self.data_dir.path().join("bbtw_state")
     }
 
-    /// Write the admin session token to the CLI client's state directory, effectively
-    /// logging in the admin user into the CLI.
-    pub async fn login_bbtw(self) -> Self {
-        let secret_token = self.admin_session.secret_token.0.clone();
+    /// Write the given session token to the CLI client's state directory, effectively
+    /// logging in that user into the CLI.
+    pub async fn login_bbtw_as(&self, session: &sessions::Model) {
+        let secret_token = session.secret_token.0.clone();
         let auth_token = api_client::auth::Token {
             created_at: OffsetDateTime::now_utc(),
             secret_token,
@@ -106,6 +106,12 @@ impl TestCtx {
             .persist(&token_path(Some(self.client_state_path())).unwrap())
             .await
             .expect("Failed to write secret token");
+    }
+
+    /// Write the admin session token to the CLI client's state directory, effectively
+    /// logging in the admin user into the CLI.
+    pub async fn login_bbtw(self) -> Self {
+        self.login_bbtw_as(&self.admin_session).await;
 
         self
     }

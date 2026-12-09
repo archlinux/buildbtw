@@ -397,17 +397,6 @@ async fn test_list_buildspaces(#[future(awt)] ctx: TestCtx) -> Result<()> {
     Ok(())
 }
 
-/// Check that we can't list buildspaces if not logged in
-#[rstest]
-#[tokio::test]
-async fn test_list_buildspaces_unauthorized(#[future(awt)] ctx: TestCtx) -> Result<()> {
-    let response = ctx.server.typed_get(&api::buildspaces::List {}).await;
-
-    response.assert_status_unauthorized();
-    response.assert_text_contains("Unauthorized");
-    Ok(())
-}
-
 /// Check that we can't stop a buildspace if not logged in
 #[rstest]
 #[tokio::test]

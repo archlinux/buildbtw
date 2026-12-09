@@ -7,6 +7,7 @@ use sea_orm::{DatabaseTransaction, SelectExt};
 use tracing::debug;
 use uuid::Uuid;
 
+use crate::permissions;
 use crate::{
     api, buildspace, db, entities, from_request, input, package, queries,
     response_error::{ResponseError, ResponseResult},
@@ -15,11 +16,13 @@ use crate::{
 
 pub async fn create(
     _: api::buildspaces::CreateBuildspace,
-    _auth: from_request::AuthUser,
+    auth_user: from_request::AuthUser,
     db::Tx(tx): db::Tx,
     State(server_state): State<ServerState>,
     Json(body): Json<input::buildspaces::Create>,
 ) -> ResponseResult<Json<api::buildspaces::CreateBuildspaceResponse>> {
+    permissions::buildspaces::check_create(&auth_user)?;
+
     let validated = input::buildspaces::ValidatedCreate::try_from(body)?;
 
     if queries::buildspaces::by_name(validated.name.clone())
@@ -50,7 +53,6 @@ pub async fn create(
 
 pub async fn list(
     _: api::buildspaces::List,
-    _auth: from_request::AuthUser,
     db::Tx(tx): db::Tx,
     Query(query): Query<api::buildspaces::ListQuery>,
 ) -> ResponseResult<Json<api::buildspaces::ListResponse>> {
@@ -135,10 +137,12 @@ async fn get_with_iteration_inner(
 
 pub async fn set_status(
     path: api::buildspaces::SetStatus,
-    _auth: from_request::AuthUser,
+    auth_user: from_request::AuthUser,
     db::Tx(tx): db::Tx,
     Json(body): Json<input::buildspaces::SetStatus>,
 ) -> ResponseResult<()> {
+    permissions::buildspaces::check_set_status(&auth_user)?;
+
     let buildspace = queries::buildspaces::by_name(path.name.clone())
         .one(&tx)
         .await?

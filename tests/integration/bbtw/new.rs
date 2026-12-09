@@ -4,7 +4,10 @@ use insta::assert_snapshot;
 use rstest::rstest;
 use sea_orm::{EntityLoaderTrait, ModelTrait};
 
-use crate::test_ctx::{TestCtx, ctx, run_cmd};
+use crate::{
+    factories,
+    test_ctx::{TestCtx, ctx, run_cmd},
+};
 
 async fn buildspace_count(ctx: &TestCtx) -> Result<u64> {
     Ok(queries::buildspaces::list()
@@ -69,6 +72,35 @@ async fn test_new(
         branch_name: branch_name.unwrap_or("main").try_into()?,
     }]);
     assert_eq!(iteration.changesets, changesets);
+
+    Ok(())
+}
+
+/// Check that users without the package maintainer role can't create a buildspace.
+#[rstest]
+#[tokio::test]
+async fn test_new_forbidden_for_normal_users(#[future(awt)] ctx: TestCtx) -> Result<()> {
+    // Log in as a user without the package maintainer role.
+    let session = factories::session_with_roles(&ctx.state.db, "non-maintainer", vec![]).await?;
+    ctx.login_bbtw_as(&session).await;
+
+    // Run the command
+    let mut cmd = ctx.bbtw_cmd();
+    cmd.arg("new").arg("libfoo");
+    let output = run_cmd(&mut cmd).await?;
+
+    // Check output
+    assert!(!output.status.success());
+    assert!(output.stdout.is_empty());
+    insta::with_settings!({
+        // Filter out the random server port
+        filters => vec![(r"http://buildbtw\.localhost:\d+", "http://buildbtw.localhost:[port]")],
+    }, {
+        assert_snapshot!(output.stderr);
+    });
+
+    // Check that the buildspace was not created
+    assert_eq!(buildspace_count(&ctx).await?, 0);
 
     Ok(())
 }
