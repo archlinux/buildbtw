@@ -962,7 +962,7 @@ async fn test_upload_build_artifact_already_exists(#[future(awt)] ctx: TestCtx) 
         .await;
 
     // Check uploaded artifact
-    response.assert_status_forbidden();
+    response.assert_status_conflict();
 
     Ok(())
 }
@@ -1679,7 +1679,7 @@ async fn test_upload_build_log_already_exists(#[future(awt)] ctx: TestCtx) -> Re
         .await;
 
     // Check uploaded log
-    response.assert_status_forbidden();
+    response.assert_status_conflict();
 
     Ok(())
 }

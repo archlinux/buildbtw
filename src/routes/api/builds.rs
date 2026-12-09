@@ -188,7 +188,7 @@ pub async fn upload_package(
     let dest = dest_dir.join(&filename);
     if dest.exists() {
         warn!("Build artifact {dest:#?} has already been uploaded");
-        return Err(ResponseError::NotPermitted(
+        return Err(ResponseError::Conflict(
             "Build artifact already exists".into(),
         ));
     }
@@ -339,9 +339,7 @@ pub async fn upload_log(
     let dest = builds::build_log_path(&build, &server_state.data_dir)?;
     if dest.exists() {
         warn!("Build log {dest:#?} has already been uploaded");
-        return Err(ResponseError::NotPermitted(
-            "Build log already exists".into(),
-        ));
+        return Err(ResponseError::Conflict("Build log already exists".into()));
     }
 
     // Create destination directory
