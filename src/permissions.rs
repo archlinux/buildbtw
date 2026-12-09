@@ -20,3 +20,12 @@ fn check(permission: bool) -> ResponseResult<()> {
         Err(ResponseError::NotPermitted("Insufficient user role".into()))
     }
 }
+
+/// Like [check], but returns "404 not found" for insufficient permissions to avoid informing the user about the existence of the resource they were requesting.
+fn check_private_resource(permission: bool) -> ResponseResult<()> {
+    if permission {
+        Ok(())
+    } else {
+        Err(ResponseError::NotFound(String::new()))
+    }
+}

@@ -340,7 +340,7 @@ async fn test_session_revoke_cannot_revoke_other_user_session(
         })
         .add_cookies(cookies.clone())
         .await;
-    response.assert_status_forbidden();
+    response.assert_status_not_found();
 
     // Verify user B's session still exists
     assert!(
