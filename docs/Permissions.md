@@ -48,7 +48,7 @@ Tasks taken on by the executor are allowed for bot users only, e.g. uploading bu
 
 Installation-wide settings are available to admins only, e.g. managing bot users.
 
-The admin role does not grant a blanket permission to do everything. It is scoped to specific tasks carried out by admins.
+The admin role grants a blanket permission to do everything.
 
 There are a few actions that the system takes.
 These are not initiated by any user, and having an artificial system role would not serve any purpose today because we wouldn't have any limitations to place on that role, so these actions are taken without any permission checks.
