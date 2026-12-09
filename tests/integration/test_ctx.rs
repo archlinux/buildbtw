@@ -194,6 +194,16 @@ impl CookieJarExt for PrivateCookieJar {
     }
 }
 
+#[must_use]
+pub fn filter_server_port() -> insta::Settings {
+    let mut settings = insta::Settings::new();
+    settings.add_filter(
+        r"http://buildbtw\.localhost:\d+",
+        "http://buildbtw.localhost:[PORT]",
+    );
+    settings
+}
+
 /// Create a new user, directly accessing the database, removing the need for an existing login
 /// token.
 pub async fn make_admin_session(db: DatabaseConnection) -> Result<sessions::Model> {

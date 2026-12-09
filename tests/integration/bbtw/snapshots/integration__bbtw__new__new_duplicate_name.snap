@@ -1,0 +1,7 @@
+---
+source: tests/integration/bbtw/new.rs
+expression: output.stderr
+---
+Error: 
+   0: Conflict: Buildspace already exists
+   1: HTTP status client error (409 Conflict) for url (http://buildbtw.localhost:[PORT]/api/v1/buildspaces)

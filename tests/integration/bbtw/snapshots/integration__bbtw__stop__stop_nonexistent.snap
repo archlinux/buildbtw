@@ -1,0 +1,7 @@
+---
+source: tests/integration/bbtw/stop.rs
+expression: output.stderr
+---
+Error: 
+   0: Not found: buildspace "nonexistent-buildspace"
+   1: HTTP status client error (404 Not Found) for url (http://buildbtw.localhost:[PORT]/api/v1/buildspaces/nonexistent-buildspace/status)
