@@ -111,7 +111,10 @@ pub async fn session_revoke(
 
     tx.commit().await?;
 
-    // TODO: remove this once https://gitlab.archlinux.org/archlinux/buildbtw/-/issues/196 is implemented
+    // If the user revoked their current session, they'd get redirected to the
+    // login page which might be unexpected, since that immediately redirects
+    // to the SSO provider. Redirect them to the index page instead so they can
+    // choose whether to log in.
     let redirect = if session.session.id.0.to_string().eq(&params.session_id) {
         &web::index::Index {}.to_string()
     } else {
