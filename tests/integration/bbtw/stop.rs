@@ -6,7 +6,7 @@ use sea_orm::TransactionTrait;
 
 use crate::{
     factories,
-    test_ctx::{TestCtx, ctx, run_cmd},
+    test_ctx::{TestCtx, ctx, filter_server_port, run_cmd},
 };
 
 /// Check that we can stop a buildspace
@@ -56,7 +56,7 @@ async fn test_stop_nonexistent(#[future(awt)] ctx: TestCtx) -> Result<()> {
 
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
-    assert!(output.stderr.contains("Not found"));
+    filter_server_port().bind(|| assert_snapshot!(output.stderr));
 
     Ok(())
 }
