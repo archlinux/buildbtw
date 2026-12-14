@@ -20,6 +20,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Feature:** Directories whose gitlab projects have been archived can now be removed from disk using the `--delete-archived` option. Projects that are permanently deleted on gitlab currently have to be removed manually.
 
+### executor
+
+- **Feature:** Introduce `--taint-build-artifacts` (default `true`) so that packages in some environments can't be accidentally released.
+
 ## [0.0.7] - 2026-10-03
 
 ### backend
