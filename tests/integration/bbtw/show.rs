@@ -6,7 +6,7 @@ use sea_orm::TransactionTrait;
 
 use crate::{
     factories,
-    test_ctx::{TestCtx, ctx, run_cmd},
+    test_ctx::{TestCtx, ctx, filter_server_port, run_cmd},
 };
 
 #[rstest]
@@ -130,11 +130,8 @@ async fn test_show_nonexistent(#[future(awt)] ctx: TestCtx) -> Result<()> {
 
     // Snapshot output
     assert!(output.stdout.is_empty());
-    // No snapshot testing for stderr: due to parallel requests, the error message may contain different URLs depending on the timing
+    filter_server_port().bind(|| assert_snapshot!(output.stderr));
 
-    // Check that the error message contains relevant info
-    assert!(output.stderr.to_lowercase().contains("not found"));
-    assert!(output.stderr.to_lowercase().contains("buildspace"));
     // Check that it failed
     assert!(!output.status.success());
 

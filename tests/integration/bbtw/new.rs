@@ -4,7 +4,7 @@ use insta::assert_snapshot;
 use rstest::rstest;
 use sea_orm::{EntityLoaderTrait, ModelTrait};
 
-use crate::test_ctx::{TestCtx, ctx, run_cmd};
+use crate::test_ctx::{TestCtx, ctx, filter_server_port, run_cmd};
 
 async fn buildspace_count(ctx: &TestCtx) -> Result<u64> {
     Ok(queries::buildspaces::list()
@@ -220,8 +220,7 @@ async fn test_new_duplicate_name(#[future(awt)] ctx: TestCtx) -> Result<()> {
 
     // Check output
     assert!(!output.status.success());
-    // No snapshot testing here because error description contains random port
-    assert!(output.stderr.contains("Buildspace already exists"));
+    filter_server_port().bind(|| assert_snapshot!(output.stderr));
     assert!(output.stdout.is_empty());
 
     // Check that only one buildspace exists
