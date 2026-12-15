@@ -37,6 +37,13 @@ pub struct AuthUser {
     pub roles: Vec<entities::user_roles::Role>,
 }
 
+impl AuthUser {
+    #[must_use]
+    pub fn is_admin(&self) -> bool {
+        self.roles.contains(&entities::user_roles::Role::Admin)
+    }
+}
+
 /// Implements optional extraction of [`AuthUser`].
 ///
 /// This allows request handlers to declare an `Option<AuthUser>` parameter

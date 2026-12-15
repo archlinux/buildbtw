@@ -1,26 +1,11 @@
-use color_eyre::eyre::Result;
-
-use uuid::Uuid;
-
-use crate::{entities, from_request::AuthUser};
-
-use sea_orm::{DatabaseTransaction, EntityTrait};
+use crate::{entities, from_request::AuthUser, response_error::ResponseResult};
 
 /// Check that this user can revoke the given session.
-pub async fn can_revoke_session(
-    db: &DatabaseTransaction,
+pub fn check_revoke_session(
     user: &AuthUser,
-    session_id: Uuid,
-) -> Result<bool> {
-    let Some(session_user_id) = entities::sessions::Entity::find_by_id(session_id)
-        .one(db)
-        .await?
-    else {
-        return Ok(false);
-    };
+    session: &entities::sessions::Model,
+) -> ResponseResult<()> {
+    let is_session_owner = session.user_id == user.user.id;
 
-    let is_session_owner = session_user_id.user_id == user.user.id;
-    let is_admin = user.roles.contains(&entities::user_roles::Role::Admin);
-
-    Ok(is_session_owner || is_admin)
+    super::check(is_session_owner || user.is_admin())
 }
