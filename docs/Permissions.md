@@ -58,3 +58,14 @@ For example, these actions include:
 - dispatching builds to gitlab / local executor
 - updating a build's status from gitlab pipelines
 - synchronizing user roles from OIDC
+
+## Expected Status Codes
+
+- User needs to authenticate to access endpoint: 401 unauthorized
+- User has insufficient permissions to act: 403 forbidden
+- Resource is private and user is not allowed to read: 404 not found
+
+We do not generally return 404 for insufficient permissions, since that is a common debugging footgun with other services (e.g. GitHub, GitLab).
+As a consequence, returning "not found" for insufficient permissions to read a secret resource (e.g. user sessions) needs special handling in the code.
+Since almost all of our resources are public, that case should be rare.
+Even if we forget the special handling, and an endpoint theoretically leaks information about entity existence, our IDs are random rather than sequential, so it's highly unlikely that an attacker would be able to guess a resource ID.

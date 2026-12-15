@@ -7,5 +7,5 @@ pub fn check_revoke_session(
 ) -> ResponseResult<()> {
     let is_session_owner = session.user_id == user.user.id;
 
-    super::check(is_session_owner || user.is_admin())
+    super::check_private_resource(is_session_owner || user.is_admin())
 }
